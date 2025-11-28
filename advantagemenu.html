@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Taste of India | Fine Dining</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --primary-gold: #9D8854; 
+            --primary-dark: #1A1A1A;
+            --text-grey: #4A4A4A;
+            --off-white: #F9F9F9;
+            --border-color: #E0E0E0;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Montserrat', sans-serif;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--text-grey);
+            background-color: var(--off-white);
+            line-height: 1.6;
+            opacity: 0;                     /* Page transition */
+            transition: opacity 0.8s ease;
+        }
+        body.page-loaded {
+            opacity: 1;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* --- NAVIGATION --- */
+        header {
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0.7rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--primary-gold);
+            padding-bottom: 5px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0;
+            height: 2px;
+            background: var(--primary-gold);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-gold);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .btn-reserve-nav {
+            background-color: var(--primary-dark);
+            color: var(--primary-gold) !important;
+            padding: 0.5rem 1rem;
+            border-radius: 2px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Cart icon */
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -10px;
+            background: var(--primary-gold);
+            color: #fff;
+            font-size: 0.65rem;
+            border-radius: 999px;
+            padding: 2px 5px;
+        }
+
+        /* --- TODAY'S SPECIALS BANNER --- */
+        .specials-banner {
+            background: #111;
+            color: #fff;
+            padding: 0.6rem 0;
+            font-size: 0.85rem;
+        }
+        .specials-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+        .specials-label {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary-gold);
+            font-weight: 600;
+            font-size: 0.7rem;
+        }
+        #specials-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            opacity: 0;
+            animation: specialsFade 0.6s forwards;
+        }
+        @keyframes specialsFade {
+            to { opacity: 1; }
+        }
+
+        /* --- DYNAMIC HERO SLIDER SECTION --- */
+        .hero {
+            position: relative;
+            height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .hero::before { /* gold frame */
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border: 1px solid rgba(157,136,84,0.5);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .slider-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1);
+            transition: opacity 2s ease-in-out, transform 7s linear;
+        }
+
+        .slide::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.45);
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 2rem;
+            animation: fadeIn 1.5s ease;
+        }
+
+        .hero-subtitle {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--primary-gold);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero-title {
+            font-family: var(--font-serif);
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-gold {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background-color: var(--primary-gold);
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            border: 1px solid var(--primary-gold);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-gold:hover {
+            background-color: rgba(255,255,255,0.08);
+            color: white;
+            backdrop-filter: blur(5px);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: transparent;
+            border: 1px solid #fff;
+            color: #fff;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-ghost:hover {
+            background: rgba(0,0,0,0.3);
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            z-index: 2;
+        }
+        .scroll-indicator span.arrow {
+            font-size: 1rem;
+            animation: bounce 1s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(5px); }
+        }
+
+        /* --- SECTION BASE / REVEAL --- */
+        section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- WELCOME SECTION --- */
+        .welcome-section {
+            padding: 5rem 2rem;
+            text-align: center;
+            background: white;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            max-width: 700px;
+            margin: 0 auto 3rem auto;
+            color: #666;
+            font-weight: 300;
+        }
+
+        /* --- CHEF'S SPECIALS --- */
+        .specials-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem 1rem;
+        }
+        .specials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+        }
+        .special-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        .special-card::before {
+            content: "Chef's Special";
+            position: absolute;
+            top: 1rem;
+            right: -4rem;
+            background: var(--primary-gold);
+            color: #fff;
+            padding: 0.25rem 3.5rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            transform: rotate(35deg);
+        }
+        .special-card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            transform: translateY(-4px);
+        }
+        .special-name {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-dark);
+        }
+        .special-meta {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.8rem;
+            color: var(--primary-gold);
+        }
+        .special-text {
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        /* --- MENU SECTION --- */
+        .menu-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .menu-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            padding-bottom: 5px;
+            color: #888;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary-gold);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .menu-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            overflow: hidden;
+            display: none;
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        .menu-card.show {
+            display: block;
+        }
+
+        .menu-card:hover {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+
+        .card-img {
+            height: 250px;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .dish-name {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .dish-desc {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1.1rem;
+            min-height: 40px;
+        }
+
+        .dish-price {
+            font-size: 1.1rem;
+            color: var(--primary-gold);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .dish-meta {
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            color: #999;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-outline, .btn-order {
+            padding: 0.5rem 1.5rem;
+            border: 1px solid var(--text-grey);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .btn-outline:hover, .btn-order:hover {
+            border-color: var(--primary-gold);
+            color: var(--primary-gold);
+        }
+
+        .btn-order {
+            border-color: var(--primary-gold);
+            color: var(--primary-gold);
+        }
+
+        /* Dish details modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1300;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal {
+            background: #fff;
+            max-width: 500px;
+            width: 90%;
+            padding: 2rem;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            border: none;
+            background: transparent;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        .modal-title {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            margin-bottom: 0.3rem;
+        }
+        .modal-sub {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary-gold);
+            margin-bottom: 1rem;
+        }
+        .modal-desc {
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+        .modal-meta-line {
+            font-size: 0.8rem;
+            margin-bottom: 0.2rem;
+        }
+
+        /* CART PANEL */
+        .cart-panel {
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100vh;
+            width: 320px;
+            background: #fff;
+            box-shadow: -4px 0 15px rgba(0,0,0,0.1);
+            transform: translateX(100%);
+            transition: transform 0.4s ease;
+            z-index: 1250;
+            display: flex;
+            flex-direction: column;
+        }
+        .cart-panel.open {
+            transform: translateX(0);
+        }
+        .cart-header {
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cart-title {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .cart-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1.5rem;
+            font-size: 0.85rem;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+        }
+        .cart-item span:first-child {
+            max-width: 60%;
+        }
+        .cart-footer {
+            border-top: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+        }
+        .cart-total-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+        .btn-checkout {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: var(--primary-dark);
+            color: var(--primary-gold);
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-checkout:hover {
+            background: var(--primary-gold);
+            color: #fff;
+        }
+        .cart-empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* --- RESERVATION FORM SECTION --- */
+        .reservation-section {
+            background-color: #f4f4f4;
+            padding: 5rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .reservation-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 3rem;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+            border-top: 5px solid var(--primary-gold);
+        }
+
+        .reservation-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .reservation-tab-btn {
+            border: 1px solid var(--border-color);
+            background: #fafafa;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .reservation-tab-btn.active {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: var(--primary-gold);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary-dark);
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-gold);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .availability-line {
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .availability-pill {
+            display: inline-block;
+            padding: 0.15rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+        }
+        .availability-pill.good {
+            background: #e2f7ea;
+            color: #2b8a3e;
+        }
+        .availability-pill.medium {
+            background: #fff3cd;
+            color: #946200;
+        }
+        .availability-pill.busy {
+            background: #fde2e1;
+            color: #a12828;
+        }
+
+        .btn-submit {
+            background-color: var(--primary-dark);
+            color: var(--primary-gold);
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            width: 100%;
+            transition: var(--transition);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-gold);
+            color: white;
+        }
+
+        /* --- REVIEWS SECTION --- */
+        .reviews-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem 5rem;
+        }
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+        }
+        .review-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            padding: 1.8rem;
+            position: relative;
+        }
+        .review-stars {
+            color: #f5b301;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .review-text {
+            font-size: 0.9rem;
+            margin-bottom: 0.9rem;
+        }
+        .review-name {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #777;
+        }
+        .review-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary-gold);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: var(--primary-dark);
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary-gold);
+        }
+
+        .footer-tagline {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #fff;
+        }
+
+        .footer-info {
+            font-weight: 300;
+            color: #ccc;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .footer-divider {
+            width: 50px;
+            height: 2px;
+            background: var(--primary-gold);
+            margin: 2rem auto;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 900px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .menu-grid { grid-template-columns: 1fr; }
+            .specials-inner { padding: 0 1rem; }
+            .nav-right { gap: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">THE TASTE OF INDIA</a>
+            <div class="mobile-menu-btn">☰</div>
+            <div class="nav-right">
+                <nav class="nav-links">
+                    <a href="#home">Home</a>
+                    <a href="#menu">Menu</a>
+                    <a href="#about">About</a>
+                    <a href="#reservation" class="btn-reserve-nav">Reservations</a>
+                </nav>
+
+                <!-- Cart Icon -->
+                <div class="cart-icon" id="cartToggle" title="View Cart">
+                    🛒
+                    <span class="cart-count" id="cartCount">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Today's Specials Banner -->
+    <div class="specials-banner">
+        <div class="specials-inner">
+            <span class="specials-label">Today's Specials</span>
+            <span id="specials-text"></span>
+        </div>
+    </div>
+
+    <section id="home" class="hero">
+        <div class="slider-container">
+            <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');"></div>
+            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1585937421612-70a008356f36?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');"></div>
+            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1552566626-52f8b828add9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');"></div>
+            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1590311825124-73ec5233cb0a?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');"></div>
+        </div>
+
+        <div class="hero-content">
+            <p class="hero-subtitle">Authentic & Royal</p>
+            <h1 class="hero-title">A Journey of Thousand Flavors</h1>
+            <div class="hero-actions">
+                <a href="#menu" class="btn-gold">Order Online</a>
+                <a href="#reservation" class="btn-ghost">Book a Table</a>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <span>Scroll to explore</span>
+            <span class="arrow">↓</span>
+        </div>
+    </section>
+
+    <section id="about" class="welcome-section">
+        <div class="section-header">
+            <h2>Welcome to The Taste of India</h2>
+            <p>
+                Immerse yourself in the rich heritage of Indian cuisine. From the spicy streets of the north to the coastal delights of the south, 
+                we bring you an exclusive experience of taste, tradition, and elegance right here in Gunupur.
+            </p>
+        </div>
+    </section>
+
+    <!-- Chef's Specials -->
+    <section class="specials-section">
+        <div class="section-header" style="text-align:center; margin-bottom:2rem;">
+            <h2>Chef's Royal Specials</h2>
+            <p>
+                Handpicked dishes curated by our master chefs, crafted with seasonal ingredients and served with a touch of royal indulgence.
+            </p>
+        </div>
+        <div class="specials-grid">
+            <article class="special-card">
+                <h3 class="special-name">Nawabi Seekh Platter</h3>
+                <p class="special-meta">Charcoal | Medium Spice | Non-Veg</p>
+                <p class="special-text">
+                    A regal assortment of melt-in-the-mouth seekh kebabs, slow-roasted over charcoal and finished with a saffron-brushed glaze.
+                </p>
+                <p class="special-text"><strong>Paired best with:</strong> Smoked Masala Chaas & Clay Oven Naans.</p>
+                <span class="dish-price">₹749</span>
+            </article>
+            <article class="special-card">
+                <h3 class="special-name">Royal Thali of India</h3>
+                <p class="special-meta">Grand Feast | Signature</p>
+                <p class="special-text">
+                    A curated journey through India on a single thali – including dal makhani, paneer, seasonal sabzi, biryani, breads and heritage desserts.
+                </p>
+                <p class="special-text"><strong>Ideal for:</strong> Celebrations, anniversaries and first-time guests.</p>
+                <span class="dish-price">₹999</span>
+            </article>
+            <article class="special-card">
+                <h3 class="special-name">Saffron Rasmalai Cheesecake</h3>
+                <p class="special-meta">Fusion | Eggless Dessert</p>
+                <p class="special-text">
+                    Delicate baked cheesecake infused with cardamom and saffron, topped with soft rasmalai and pistachio crumble.
+                </p>
+                <p class="special-text"><strong>Perfect ending:</strong> For those who love classic Indian mithai with a modern twist.</p>
+                <span class="dish-price">₹320</span>
+            </article>
+        </div>
+    </section>
+
+    <section id="menu" class="menu-section">
+        <div class="section-header" style="text-align: center;">
+            <h2>Our Signature Dishes</h2>
+            <div class="menu-tabs">
+                <button class="tab-btn active" onclick="filterMenu('all')">All</button>
+                <button class="tab-btn" onclick="filterMenu('starters')">Starters</button>
+                <button class="tab-btn" onclick="filterMenu('mains')">Main Course</button>
+                <button class="tab-btn" onclick="filterMenu('desserts')">Desserts</button>
+            </div>
+        </div>
+
+        <div class="menu-grid">
+            <!-- Starters -->
+            <div class="menu-card show starters">
+                <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Samosa" class="card-img">
+                <div class="card-body">
+                    <h3 class="dish-name">Royal Samosa Platter</h3>
+                    <p class="dish-desc">Crispy golden pastry filled with spiced potatoes and peas, served with mint chutney.</p>
+                    <span class="dish-price">₹149</span>
+                    <p class="dish-meta">Veg • Mild Spice • Bestseller</p>
+                    <div class="card-actions">
+                        <button
+                            class="btn-outline details-btn"
+                            data-name="Royal Samosa Platter"
+                            data-price="149"
+                            data-category="Starter"
+                            data-desc="Crispy golden pastry filled with spiced potatoes and peas, served with tangy mint and tamarind chutneys."
+                            data-ingredients="Potato, peas, homemade spice blend, flour, ghee"
+                            data-spice="Mild"
+                            data-veg="Vegetarian"
+                        >View Details</button>
+                        <button
+                            class="btn-order add-cart-btn"
+                            data-name="Royal Samosa Platter"
+                            data-price="149"
+                        >Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mains -->
+            <div class="menu-card show mains">
+                <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Butter Chicken" class="card-img">
+                <div class="card-body">
+                    <h3 class="dish-name">Classic Butter Chicken</h3>
+                    <p class="dish-desc">Tandoor-grilled chicken simmered in a rich, creamy tomato and cashew gravy.</p>
+                    <span class="dish-price">₹450</span>
+                    <p class="dish-meta">Non-Veg • Medium Spice • North Indian</p>
+                    <div class="card-actions">
+                        <button
+                            class="btn-outline details-btn"
+                            data-name="Classic Butter Chicken"
+                            data-price="450"
+                            data-category="Main Course"
+                            data-desc="Tandoor-grilled chicken simmered in a velvety tomato-cashew gravy finished with fresh cream and butter."
+                            data-ingredients="Chicken, tomato, cashew, cream, butter, garam masala"
+                            data-spice="Medium"
+                            data-veg="Non-Vegetarian"
+                        >View Details</button>
+                        <button
+                            class="btn-order add-cart-btn"
+                            data-name="Classic Butter Chicken"
+                            data-price="450"
+                        >Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card show mains">
+                <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Biryani" class="card-img">
+                <div class="card-body">
+                    <h3 class="dish-name">Hyderabadi Dum Biryani</h3>
+                    <p class="dish-desc">Aromatic basmati rice cooked with marinated lamb and exotic spices in a sealed pot.</p>
+                    <span class="dish-price">₹550</span>
+                    <p class="dish-meta">Non-Veg • Spicy • Slow-cooked</p>
+                    <div class="card-actions">
+                        <button
+                            class="btn-outline details-btn"
+                            data-name="Hyderabadi Dum Biryani"
+                            data-price="550"
+                            data-category="Main Course"
+                            data-desc="Fragrant basmati rice layered with marinated lamb, saffron and whole spices, sealed and slow-cooked to perfection."
+                            data-ingredients="Basmati rice, lamb, saffron, mint, fried onions, spices"
+                            data-spice="Spicy"
+                            data-veg="Non-Vegetarian"
+                        >View Details</button>
+                        <button
+                            class="btn-order add-cart-btn"
+                            data-name="Hyderabadi Dum Biryani"
+                            data-price="550"
+                        >Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desserts -->
+            <div class="menu-card show desserts">
+                <img src="https://images.unsplash.com/photo-1589119908995-c6837fa14848?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Gulab Jamun" class="card-img">
+                <div class="card-body">
+                    <h3 class="dish-name">Shahi Gulab Jamun</h3>
+                    <p class="dish-desc">Soft cottage cheese dumplings soaked in saffron-infused sugar syrup.</p>
+                    <span class="dish-price">₹120</span>
+                    <p class="dish-meta">Veg • Classic Dessert</p>
+                    <div class="card-actions">
+                        <button
+                            class="btn-outline details-btn"
+                            data-name="Shahi Gulab Jamun"
+                            data-price="120"
+                            data-category="Dessert"
+                            data-desc="Soft, warm dumplings dipped in cardamom and saffron syrup, garnished with pistachios."
+                            data-ingredients="Khoya, chhena, sugar, saffron, cardamom"
+                            data-spice="Sweet"
+                            data-veg="Vegetarian"
+                        >View Details</button>
+                        <button
+                            class="btn-order add-cart-btn"
+                            data-name="Shahi Gulab Jamun"
+                            data-price="120"
+                        >Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card show starters">
+                <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Paneer Tikka" class="card-img">
+                <div class="card-body">
+                    <h3 class="dish-name">Paneer Tikka</h3>
+                    <p class="dish-desc">Chunks of fresh cottage cheese marinated in yogurt and spices, grilled to perfection.</p>
+                    <span class="dish-price">₹280</span>
+                    <p class="dish-meta">Veg • Tandoor • Medium Spice</p>
+                    <div class="card-actions">
+                        <button
+                            class="btn-outline details-btn"
+                            data-name="Paneer Tikka"
+                            data-price="280"
+                            data-category="Starter"
+                            data-desc="Smoky tandoor-grilled paneer cubes marinated in hung curd and house spice mix."
+                            data-ingredients="Paneer, hung curd, spices, capsicum, onion"
+                            data-spice="Medium"
+                            data-veg="Vegetarian"
+                        >View Details</button>
+                        <button
+                            class="btn-order add-cart-btn"
+                            data-name="Paneer Tikka"
+                            data-price="280"
+                        >Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card show mains">
+                <img src="https://images.unsplash.com/photo-1626132647523-66f5bf380027?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Dal Makhani" class="card-img">
+                <div class="card-body">
+                    <h3 class="dish-name">Dal Makhani</h3>
+                    <p class="dish-desc">Black lentils slow-cooked overnight with butter and cream for a velvety texture.</p>
+                    <span class="dish-price">₹320</span>
+                    <p class="dish-meta">Veg • Slow Cooked • Rich</p>
+                    <div class="card-actions">
+                        <button
+                            class="btn-outline details-btn"
+                            data-name="Dal Makhani"
+                            data-price="320"
+                            data-category="Main Course"
+                            data-desc="Silky black lentils simmered overnight with tomatoes, butter and cream for deep flavour."
+                            data-ingredients="Whole urad, rajma, tomato, butter, cream"
+                            data-spice="Mild"
+                            data-veg="Vegetarian"
+                        >View Details</button>
+                        <button
+                            class="btn-order add-cart-btn"
+                            data-name="Dal Makhani"
+                            data-price="320"
+                        >Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation / Booking -->
+    <section id="reservation" class="reservation-section">
+        <div class="section-header">
+            <h2>Book Your Experience</h2>
+            <p>Choose between a royal dine-in experience or a relaxed family table. We’ll take care of the rest.</p>
+        </div>
+        <div class="reservation-container">
+            <div class="reservation-tabs">
+                <button class="reservation-tab-btn active" data-mode="dinein" id="tabDineIn">Dine-In Reservation</button>
+                <button class="reservation-tab-btn" data-mode="event" id="tabEvent">Small Event / Celebration</button>
+            </div>
+
+            <p class="availability-line">
+                <strong>Live Availability:</strong>
+                <span id="availabilityPill" class="availability-pill good">Good – Plenty of tables free</span>
+            </p>
+
+            <form id="reservationForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" placeholder="Enter your first name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" placeholder="Enter your last name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" placeholder="email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" placeholder="+91 99999 99999" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="resDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <select id="resTime">
+                            <option>12:00 PM</option>
+                            <option>01:00 PM</option>
+                            <option>02:00 PM</option>
+                            <option>07:00 PM</option>
+                            <option>08:00 PM</option>
+                            <option>09:00 PM</option>
+                            <option>10:00 PM</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Dining Area</label>
+                        <select id="resArea">
+                            <option>Indoor Classic</option>
+                            <option>Family Lounge</option>
+                            <option>Outdoor Courtyard</option>
+                            <option>Rooftop (Seasonal)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Table Type</label>
+                        <select id="resTableType">
+                            <option>Couple Table (2-Seater)</option>
+                            <option>Classic (4-Seater)</option>
+                            <option>Family Table (6-8)</option>
+                            <option>Royal Booth</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Number of Guests</label>
+                        <select id="resGuests">
+                            <option>2 People</option>
+                            <option>3 People</option>
+                            <option>4 People</option>
+                            <option>5-8 People</option>
+                            <option>9-12 People</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Confirm Reservation</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Reviews -->
+    <section class="reviews-section">
+        <div class="section-header" style="text-align:center;">
+            <h2>What Our Guests Say</h2>
+            <p>Stories from those who have already feasted like royalty at The Taste of India.</p>
+        </div>
+        <div class="reviews-grid">
+            <article class="review-card">
+                <div class="review-badge">Zomato Verified</div>
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">
+                    “One of the finest Indian dining experiences in the city. The biryani and dal makhani felt like home, but elevated.”
+                </p>
+                <p class="review-name">Amit Sharma • Business Traveller</p>
+            </article>
+
+            <article class="review-card">
+                <div class="review-badge">Family Favourite</div>
+                <div class="review-stars">★★★★☆</div>
+                <p class="review-text">
+                    “We celebrated our anniversary here. The staff surprised us with a dessert platter and live sitar music. Beautiful evening.”
+                </p>
+                <p class="review-name">Priya & Rohan</p>
+            </article>
+
+            <article class="review-card">
+                <div class="review-badge">Food Blogger</div>
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">
+                    “Perfect blend of traditional flavours and modern plating. Chef’s specials are a must-try. The ambience is absolutely Taj-level.”
+                </p>
+                <p class="review-name">@FlavorTrails</p>
+            </article>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">THE TASTE OF INDIA</div>
+        
+        <p class="footer-tagline">
+            "Where every meal is a memory, and every bite tells a story. Come, feast like royalty."
+        </p>
+        
+        <div class="footer-divider"></div>
+
+        <p class="footer-info">📍 Near Main Gate, GIET University, Gunupur</p>
+        <p class="footer-info">🕒 Open 11:00 AM – 11:30 PM (All Days)</p>
+        <p class="footer-info">📞 +91-123456789</p>
+        
+        <div style="font-size: 0.8rem; opacity: 0.5; margin-top: 2rem;">
+            &copy; 2025 The Taste of India. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- Dish details modal -->
+    <div class="modal-overlay" id="dishModal">
+        <div class="modal">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <h3 class="modal-title" id="modalDishName">Dish Name</h3>
+            <p class="modal-sub" id="modalDishCategory">Category • Veg</p>
+            <p class="modal-desc" id="modalDishDesc"></p>
+            <p class="modal-meta-line"><strong>Ingredients:</strong> <span id="modalIngredients"></span></p>
+            <p class="modal-meta-line"><strong>Spice Level:</strong> <span id="modalSpice"></span></p>
+            <p class="modal-meta-line"><strong>Type:</strong> <span id="modalVeg"></span></p>
+            <p class="modal-meta-line" style="margin-top:0.7rem;"><strong>Price:</strong> ₹<span id="modalPrice"></span></p>
+            <button class="btn-order" id="modalAddToCart">Add to Cart</button>
+        </div>
+    </div>
+
+    <!-- Cart Panel -->
+    <aside class="cart-panel" id="cartPanel">
+        <div class="cart-header">
+            <span class="cart-title">Your Order</span>
+            <button class="modal-close" id="cartClose">&times;</button>
+        </div>
+        <div class="cart-body" id="cartItems">
+            <p class="cart-empty">Your cart is empty. Start by adding your favourite dishes.</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total-line">
+                <span>Subtotal</span>
+                <span>₹<span id="cartSubtotal">0</span></span>
+            </div>
+            <div class="cart-total-line" style="font-size:0.8rem; color:#777;">
+                <span>Taxes &amp; charges (approx.)</span>
+                <span>₹<span id="cartTaxes">0</span></span>
+            </div>
+            <div class="cart-total-line" style="font-weight:600;">
+                <span>Total</span>
+                <span>₹<span id="cartTotal">0</span></span>
+            </div>
+            <button class="btn-checkout" id="checkoutBtn">Place Order</button>
+        </div>
+    </aside>
+
+    <script>
+        // --- PAGE LOAD TRANSITION & SECTION REVEAL ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.add('page-loaded');
+
+            const sections = document.querySelectorAll('section');
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            sections.forEach(sec => observer.observe(sec));
+        });
+
+        // --- HERO SLIDER LOGIC ---
+        const slides = document.querySelectorAll('.slide');
+        let currentSlide = 0;
+        const slideInterval = 5000;
+
+        function nextSlide() {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+        setInterval(nextSlide, slideInterval);
+
+        // --- MENU FILTER LOGIC ---
+        function filterMenu(category) {
+            const cards = document.querySelectorAll('.menu-card');
+            const buttons = document.querySelectorAll('.tab-btn');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+                const text = btn.innerText.toLowerCase();
+                if (category === 'all' && text === 'all') {
+                    btn.classList.add('active');
+                } else if (text.includes('starter') && category === 'starters') {
+                    btn.classList.add('active');
+                } else if (text.includes('main') && category === 'mains') {
+                    btn.classList.add('active');
+                } else if (text.includes('dessert') && category === 'desserts') {
+                    btn.classList.add('active');
+                }
+            });
+
+            cards.forEach(card => {
+                if (category === 'all') {
+                    card.classList.add('show');
+                } else {
+                    if (card.classList.contains(category)) {
+                        card.classList.add('show');
+                    } else {
+                        card.classList.remove('show');
+                    }
+                }
+            });
+        }
+
+        // --- TODAY'S SPECIALS ROTATOR ---
+        const specialsMessages = [
+            "Chef recommends: Hyderabadi Dum Biryani with Dal Makhani for a royal combo.",
+            "Weekday delight: Flat 10% off on all desserts after 9 PM.",
+            "Family feast: Complimentary gulab jamun platter on tables of 6 or more.",
+            "Seasonal pick: Saffron Rasmalai Cheesecake – limited plates only.",
+            "Lunch special: Executive thali with lassi between 12 PM – 2 PM."
+        ];
+        let specialsIndex = 0;
+        const specialsTextEl = document.getElementById('specials-text');
+
+        function updateSpecialsText() {
+            specialsTextEl.style.opacity = 0;
+            setTimeout(() => {
+                specialsTextEl.textContent = specialsMessages[specialsIndex];
+                specialsTextEl.style.opacity = 1;
+                specialsIndex = (specialsIndex + 1) % specialsMessages.length;
+            }, 200);
+        }
+        updateSpecialsText();
+        setInterval(updateSpecialsText, 6000);
+
+        // --- CART LOGIC ---
+        let cart = [];
+        const cartCount = document.getElementById('cartCount');
+        const cartPanel = document.getElementById('cartPanel');
+        const cartItemsEl = document.getElementById('cartItems');
+        const cartSubtotalEl = document.getElementById('cartSubtotal');
+        const cartTaxesEl = document.getElementById('cartTaxes');
+        const cartTotalEl = document.getElementById('cartTotal');
+
+        function openCart() {
+            cartPanel.classList.add('open');
+        }
+        function closeCart() {
+            cartPanel.classList.remove('open');
+        }
+
+        document.getElementById('cartToggle').addEventListener('click', openCart);
+        document.getElementById('cartClose').addEventListener('click', closeCart);
+
+        function addToCart(name, price) {
+            price = Number(price);
+            const existing = cart.find(item => item.name === name);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ name, price, qty: 1 });
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            cartItemsEl.innerHTML = '';
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = '<p class="cart-empty">Your cart is empty. Start by adding your favourite dishes.</p>';
+            } else {
+                cart.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'cart-item';
+                    row.innerHTML = `
+                        <span>${item.name} x ${item.qty}</span>
+                        <span>₹${item.price * item.qty}</span>
+                    `;
+                    cartItemsEl.appendChild(row);
+                });
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const taxes = Math.round(subtotal * 0.05); // 5% approx tax
+            const total = subtotal + taxes;
+
+            cartSubtotalEl.textContent = subtotal;
+            cartTaxesEl.textContent = taxes;
+            cartTotalEl.textContent = total;
+            cartCount.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+        }
+
+        document.querySelectorAll('.add-cart-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const name = btn.getAttribute('data-name');
+                const price = btn.getAttribute('data-price');
+                addToCart(name, price);
+                openCart();
+            });
+        });
+
+        document.getElementById('checkoutBtn').addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Your cart is empty. Please add some dishes first.');
+                return;
+            }
+            alert('Thank you! Your gourmet order has been placed. (Demo only – no real payment processed.)');
+            cart = [];
+            updateCartUI();
+            closeCart();
+        });
+
+        // --- DISH DETAILS MODAL ---
+        const dishModal = document.getElementById('dishModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalDishName = document.getElementById('modalDishName');
+        const modalDishCategory = document.getElementById('modalDishCategory');
+        const modalDishDesc = document.getElementById('modalDishDesc');
+        const modalIngredients = document.getElementById('modalIngredients');
+        const modalSpice = document.getElementById('modalSpice');
+        const modalVeg = document.getElementById('modalVeg');
+        const modalPrice = document.getElementById('modalPrice');
+        const modalAddToCart = document.getElementById('modalAddToCart');
+
+        let modalCurrentDish = null;
+
+        document.querySelectorAll('.details-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const name = btn.getAttribute('data-name');
+                const price = btn.getAttribute('data-price');
+                const category = btn.getAttribute('data-category');
+                const desc = btn.getAttribute('data-desc');
+                const ingredients = btn.getAttribute('data-ingredients');
+                const spice = btn.getAttribute('data-spice');
+                const veg = btn.getAttribute('data-veg');
+
+                modalCurrentDish = { name, price };
+
+                modalDishName.textContent = name;
+                modalDishCategory.textContent = `${category} • ${veg}`;
+                modalDishDesc.textContent = desc;
+                modalIngredients.textContent = ingredients;
+                modalSpice.textContent = spice;
+                modalVeg.textContent = veg;
+                modalPrice.textContent = price;
+
+                dishModal.classList.add('show');
+            });
+        });
+
+        modalClose.addEventListener('click', () => {
+            dishModal.classList.remove('show');
+        });
+
+        dishModal.addEventListener('click', (e) => {
+            if (e.target === dishModal) {
+                dishModal.classList.remove('show');
+            }
+        });
+
+        modalAddToCart.addEventListener('click', () => {
+            if (modalCurrentDish) {
+                addToCart(modalCurrentDish.name, modalCurrentDish.price);
+                dishModal.classList.remove('show');
+                openCart();
+            }
+        });
+
+        // --- RESERVATION AVAILABILITY ---
+        const resGuests = document.getElementById('resGuests');
+        const resTime = document.getElementById('resTime');
+        const availabilityPill = document.getElementById('availabilityPill');
+        const reservationForm = document.getElementById('reservationForm');
+
+        function updateAvailability() {
+            const guestsValue = resGuests.value;
+            const timeValue = resTime.value;
+
+            let status = 'good';
+            let text = 'Good – Plenty of tables free';
+
+            if (timeValue.includes('08:00') || timeValue.includes('09:00')) {
+                status = 'medium';
+                text = 'Moderate – Peak dinner time, limited booths left';
+            }
+            if (guestsValue.includes('9-12')) {
+                status = 'busy';
+                text = 'Busy – Call recommended for large group confirmations';
+            }
+
+            availabilityPill.className = 'availability-pill ' + status;
+            availabilityPill.textContent = text;
+        }
+
+        resGuests.addEventListener('change', updateAvailability);
+        resTime.addEventListener('change', updateAvailability);
+
+        reservationForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Thank you! Your table request has been received. Our team will confirm shortly via call or email.');
+            reservationForm.reset();
+            updateAvailability();
+        });
+
+        // Tabs for Dine-in / Event (visual only)
+        const tabDineIn = document.getElementById('tabDineIn');
+        const tabEvent = document.getElementById('tabEvent');
+
+        tabDineIn.addEventListener('click', () => {
+            tabDineIn.classList.add('active');
+            tabEvent.classList.remove('active');
+        });
+        tabEvent.addEventListener('click', () => {
+            tabEvent.classList.add('active');
+            tabDineIn.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
